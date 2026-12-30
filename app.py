@@ -2,7 +2,6 @@ import streamlit as st
 import numpy as np
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
 import os
 
 # ---------------- PAGE CONFIG ----------------
@@ -13,22 +12,22 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Hide sidebar completely & style light clean buttons/cards
+# Hide sidebar completely & apply warm light brown / beige theme styling
 st.markdown("""
 <style>
     [data-testid="collapsedControl"] { display: none; }
     section[data-testid="stSidebar"] { display: none; }
     .block-container { padding-top: 1.5rem; padding-bottom: 2rem; max-width: 1200px; }
     .metric-card {
-        background-color: #F8FAFC;
-        border: 1px solid #E2E8F0;
+        background-color: #EFE5D8;
+        border: 1px solid #D4C1AA;
         border-radius: 10px;
         padding: 16px;
         text-align: center;
         margin-bottom: 10px;
     }
-    .metric-val { font-size: 1.6rem; font-weight: 700; color: #0F172A; }
-    .metric-lbl { font-size: 0.85rem; color: #475569; margin-bottom: 4px; }
+    .metric-val { font-size: 1.6rem; font-weight: 700; color: #3B281A; }
+    .metric-lbl { font-size: 0.85rem; color: #6B4F3A; margin-bottom: 4px; }
     .status-ok {
         background-color: #DCFCE7; color: #166534; padding: 14px;
         border-radius: 8px; border: 1px solid #86EFAC; font-weight: 600;
@@ -36,6 +35,14 @@ st.markdown("""
     .status-fail {
         background-color: #FEE2E2; color: #991B1B; padding: 14px;
         border-radius: 8px; border: 1px solid #FCA5A5; font-weight: 600;
+    }
+    .ref-card {
+        background-color: #EFE5D8;
+        border-left: 4px solid #8B5E3C;
+        border-radius: 6px;
+        padding: 14px 18px;
+        margin-bottom: 12px;
+        color: #3B281A;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -140,32 +147,33 @@ with col_l:
     if os.path.exists("logo1.png"):
         st.image("logo1.png", use_container_width=True)
     else:
-        st.markdown("<div style='border:1px dashed #94A3B8; padding:12px; text-align:center; border-radius:6px; color:#64748B; font-size:12px;'>Add logo1.png</div>", unsafe_allow_html=True)
+        st.markdown("<div style='border:1px dashed #94A3B8; padding:12px; text-align:center; border-radius:6px; color:#6B4F3A; font-size:12px;'>Add logo1.png</div>", unsafe_allow_html=True)
 
 with col_m:
-    st.markdown("<h2 style='text-align:center; margin-bottom:0px; color:#0F172A;'>EV Motorway Energy Consumption & Range Analyzer</h2>", unsafe_allow_html=True)
-    st.markdown("<p style='text-align:center; color:#475569; margin-top:4px;'>Department of Automotive Engineering, UET Lahore — PBL ICP 2026</p>", unsafe_allow_html=True)
+    st.markdown("<h2 style='text-align:center; margin-bottom:0px; color:#3B281A;'>EV Motorway Energy Consumption & Range Analyzer</h2>", unsafe_allow_html=True)
+    st.markdown("<p style='text-align:center; color:#6B4F3A; margin-top:4px;'>Department of Automotive Engineering, UET Lahore — PBL ICP 2026</p>", unsafe_allow_html=True)
 
 with col_r:
     if os.path.exists("logo2.png"):
         st.image("logo2.png", use_container_width=True)
     else:
-        st.markdown("<div style='border:1px dashed #94A3B8; padding:12px; text-align:center; border-radius:6px; color:#64748B; font-size:12px;'>Add logo2.png</div>", unsafe_allow_html=True)
+        st.markdown("<div style='border:1px dashed #94A3B8; padding:12px; text-align:center; border-radius:6px; color:#6B4F3A; font-size:12px;'>Add logo2.png</div>", unsafe_allow_html=True)
 
-# Step Progress Indicator
-steps = ["A", "B", "C", "D"]
+# Step Progress Indicator (Sections A-D + References)
+steps = ["A", "B", "C", "D", "E"]
 labels = {
     "A": "Section A: Inputs",
     "B": "Section B: Results",
     "C": "Section C: Graphs",
-    "D": "Section D: Recommendation"
+    "D": "Section D: Recommendation",
+    "E": "References"
 }
-nav_cols = st.columns(4)
+nav_cols = st.columns(5)
 for i, s in enumerate(steps):
     is_active = (st.session_state.section == s)
     with nav_cols[i]:
         if st.button(labels[s], key=f"nav_{s}", use_container_width=True, type="primary" if is_active else "secondary"):
-            if s != "A" and not st.session_state.calculated:
+            if s in ["B", "C", "D"] and not st.session_state.calculated:
                 st.warning("Please click 'Calculate & Go to Section B' first.")
             else:
                 st.session_state.section = s
@@ -327,12 +335,12 @@ elif st.session_state.section == "C":
 
     g1, g2 = st.columns(2)
     with g1:
-        fig1 = px.line(df_speed, x="Speed (km/h)", y="Energy (kWh/100km)", title="Energy Consumption vs. Speed")
-        fig1.update_layout(template="plotly_white")
+        fig1 = px.line(df_speed, x="Speed (km/h)", y="Energy (kWh/100km)", title="Energy Consumption vs. Speed", color_discrete_sequence=["#8B5E3C"])
+        fig1.update_layout(template="plotly_white", paper_bgcolor="#F5EFE6", plot_bgcolor="#F5EFE6")
         st.plotly_chart(fig1, use_container_width=True)
     with g2:
         fig2 = px.line(df_speed, x="Speed (km/h)", y="Range (km)", title="Estimated Driving Range vs. Speed", color_discrete_sequence=["#059669"])
-        fig2.update_layout(template="plotly_white")
+        fig2.update_layout(template="plotly_white", paper_bgcolor="#F5EFE6", plot_bgcolor="#F5EFE6")
         st.plotly_chart(fig2, use_container_width=True)
 
     # SOC vs Distance
@@ -355,7 +363,7 @@ elif st.session_state.section == "C":
     with g3:
         fig3 = px.line(df_soc, x="Distance (km)", y="SOC (%)", color="Mode", title="Battery SOC Depletion vs. Distance")
         fig3.add_hline(y=st.session_state.soc_min, line_dash="dash", line_color="red", annotation_text=f"Min SOC ({st.session_state.soc_min}%)")
-        fig3.update_layout(template="plotly_white")
+        fig3.update_layout(template="plotly_white", paper_bgcolor="#F5EFE6", plot_bgcolor="#F5EFE6")
         st.plotly_chart(fig3, use_container_width=True)
 
     with g4:
@@ -371,7 +379,7 @@ elif st.session_state.section == "C":
             mode_comp.append({"Mode": m_name, "Metric": "Trip Energy (kWh)", "Value": r["e_trip"]})
             mode_comp.append({"Mode": m_name, "Metric": "Final SOC (%)", "Value": max(0.0, r["soc_final"])})
         fig4 = px.bar(pd.DataFrame(mode_comp), x="Mode", y="Value", color="Metric", barmode="group", title="Eco vs. Normal vs. Sport Comparison")
-        fig4.update_layout(template="plotly_white")
+        fig4.update_layout(template="plotly_white", paper_bgcolor="#F5EFE6", plot_bgcolor="#F5EFE6")
         st.plotly_chart(fig4, use_container_width=True)
 
     # Vehicle Comparison
@@ -384,8 +392,8 @@ elif st.session_state.section == "C":
             st.session_state.max_time, st.session_state.heating
         )
         veh_rows.append({"Vehicle": v_name, "Range (km)": r["est_range"], "Energy (kWh/100km)": r["e_100"]})
-    fig5 = px.bar(pd.DataFrame(veh_rows), x="Vehicle", y="Range (km)", color="Vehicle", title=f"Vehicle Range Comparison ({st.session_state.mode} Mode)")
-    fig5.update_layout(template="plotly_white", showlegend=False)
+    fig5 = px.bar(pd.DataFrame(veh_rows), x="Vehicle", y="Range (km)", color="Vehicle", title=f"Vehicle Range Comparison ({st.session_state.mode} Mode)", color_discrete_sequence=["#8B5E3C", "#B08968"])
+    fig5.update_layout(template="plotly_white", showlegend=False, paper_bgcolor="#F5EFE6", plot_bgcolor="#F5EFE6")
     st.plotly_chart(fig5, use_container_width=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
@@ -460,12 +468,77 @@ elif st.session_state.section == "D":
         )
 
     st.markdown("<br>", unsafe_allow_html=True)
-    b1, b2 = st.columns(2)
+    b1, b2, b3 = st.columns(3)
     with b1:
         if st.button("⬅️ Back to Section C (Graphs)", use_container_width=True):
             st.session_state.section = "C"
             st.rerun()
     with b2:
+        if st.button("📚 Next: References Page ➡️", type="primary", use_container_width=True):
+            st.session_state.section = "E"
+            st.rerun()
+    with b3:
         if st.button("🔁 Start Over (Section A)", use_container_width=True):
+            st.session_state.section = "A"
+            st.rerun()
+
+# ==============================================================================
+# SECTION E: REFERENCES
+# ==============================================================================
+elif st.session_state.section == "E":
+    st.subheader("References & Technical Sources")
+    st.markdown("The physics model, vehicle dynamics equations, and electric vehicle parameters used in this application are based on the following peer-reviewed publications and manufacturer specifications:")
+
+    references = [
+        {
+            "title": "1. Primary Motorway Energy Consumption Model",
+            "citation": "Wang, J., Besselink, I., & Nijmeijer, H. (2018). Battery electric vehicle energy consumption prediction for a trip based on route information. Proceedings of the Institution of Mechanical Engineers, Part D: Journal of Automobile Engineering, 232(11), 1528–1542.",
+            "link": "https://doi.org/10.1177/0954407017729938",
+            "note": "Source for the simplified rolling resistance, aerodynamic drag, and trip energy prediction equations adapted in this PBL."
+        },
+        {
+            "title": "2. Electric Vehicle Road-Load & Rolling Resistance Modelling",
+            "citation": "Wang, J., Besselink, I., & Nijmeijer, H. (2015). Electric vehicle energy consumption modelling and prediction based on road information. World Electric Vehicle Journal, 7(4), 634–645.",
+            "link": "https://www.researchgate.net/publication/323522522_Electric_Vehicle_Energy_Consumption_Modelling_and_Prediction_Based_on_Road_Information",
+            "note": "Provides experimental coast-down validation and rolling resistance coefficients for smooth asphalt highway driving."
+        },
+        {
+            "title": "3. Online EV Energy Consumption Prediction",
+            "citation": "Wang, J., Besselink, I., & Nijmeijer, H. (2016). Online prediction of battery electric vehicle energy consumption. World Electric Vehicle Journal, 8(1), 213–224.",
+            "link": "https://traffic2.fpz.hr/index.php/PROMTT/article/view/202",
+            "note": "Supports the analysis of vehicle mass, rolling resistance, and driving behavior effects on real-time battery SOC."
+        },
+        {
+            "title": "4. Ambient Temperature & Auxiliary Load Effects",
+            "citation": "Liu, Q., Gao, F., Zhao, J., & Zhou, W. (2023). Prediction of Electric Vehicle Energy Consumption in an Intelligent and Connected Environment. Promet – Traffic & Transportation.",
+            "link": "https://traffic2.fpz.hr/index.php/PROMTT/article/view/202",
+            "note": "Context for evaluating auxiliary electrical loads (such as cabin heating) and connected motorway driving."
+        },
+        {
+            "title": "5. Manufacturer & Testing Specifications (EV Dataset)",
+            "citation": "Hyundai Motor Company (IONIQ 6 aerodynamic Cd = 0.21, 77.4 kWh battery), BYD Auto (Atto 3 60.5 kWh LFP battery), and U.S. EPA / WLTP official EV range and efficiency ratings.",
+            "link": "https://eleport.com/most-efficient-electric-cars/",
+            "note": "Used for the reference vehicle specs in Section A."
+        }
+    ]
+
+    for ref in references:
+        st.markdown(f"""
+        <div class="ref-card">
+            <strong>{ref['title']}</strong><br>
+            <span>{ref['citation']}</span><br>
+            <small><em>Note: {ref['note']}</em></small><br>
+            <a href="{ref['link']}" target="_blank" style="color:#8B5E3C; font-weight:600;">Open Source ↗</a>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    b1, b2 = st.columns(2)
+    with b1:
+        if st.button("⬅️ Back to Section D (Recommendation)", use_container_width=True):
+            st.session_state.section = "D"
+            st.rerun()
+    with b2:
+        if st.button("🔁 Start Over (Section A)", type="primary", use_container_width=True):
             st.session_state.section = "A"
             st.rerun()
